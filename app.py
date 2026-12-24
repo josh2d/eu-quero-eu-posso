@@ -59,7 +59,7 @@ APP_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = APP_DIR / "config.json"
 SPOTDL_DIR = Path.home() / ".spotdl"
 BITRATES = ["320k", "256k", "192k", "128k"]
-APP_VERSION = "1.1.6"
+APP_VERSION = "1.1.7"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -373,6 +373,7 @@ class BaixadorApp(tk.Tk):
         self.running = False
         self.cancelled = False
         self.current_notify = False
+        self.current_folder = None
         self.popup = None
         self.action_buttons = []
         self.nav_buttons = {}
@@ -857,12 +858,13 @@ class BaixadorApp(tk.Tk):
         else:
             self.progress.stop()
 
-    def run_async(self, label, worker, notify=False):
+    def run_async(self, label, worker, notify=False, folder=None):
         if self.running:
             messagebox.showinfo("Eu Quero Eu Posso",
                                 "Já tem uma tarefa rodando. Aguarde ou cancele.")
             return
         self.current_notify = notify
+        self.current_folder = folder
         self._set_running(True, label, determinate=notify)
 
         def target():
@@ -957,7 +959,7 @@ class BaixadorApp(tk.Tk):
         icon = "✔" if success else "✖"
         color = SPOTIFY if success else YOUTUBE
         title = "Download concluído!" if success else "Download não concluído"
-        destino = self.destino.get()
+        destino = str(self.current_folder or self.destino.get())
         if len(destino) > 46:
             destino = "…" + destino[-45:]
         detail = (f"{label}\nSalvo em: {destino}" if success
@@ -980,7 +982,15 @@ class BaixadorApp(tk.Tk):
 
         def open_and_close():
             close()
-            self.open_destino()
+            folder = self.current_folder
+            try:
+                if folder is not None:
+                    folder.mkdir(parents=True, exist_ok=True)
+                    open_folder(folder)
+                else:
+                    self.open_destino()
+            except Exception:
+                self.open_destino()
             self.lift()
 
         self._button(popup, "Abrir pasta", open_and_close,
@@ -1007,11 +1017,11 @@ class BaixadorApp(tk.Tk):
                 return
         kind = self.yt_kind.get()
         label = f"{name} - vídeo MP4" if kind == "video" else f"{name} - áudio MP3"
+        folders = ensure_categories(self.destino_path())
+        folder = folders[f"{platform_key}_videos" if kind == "video"
+                         else f"{platform_key}_audios"]
 
         def worker():
-            folders = ensure_categories(self.destino_path())
-            folder = folders[f"{platform_key}_videos" if kind == "video"
-                             else f"{platform_key}_audios"]
             ffmpeg = find_tool("ffmpeg")
             code = self.run_process(
                 video_command(url, kind, ffmpeg),
@@ -1058,7 +1068,7 @@ class BaixadorApp(tk.Tk):
                 "VPN ligada tambem pode causar esse erro."))
             return code
 
-        self.run_async(label, worker, notify=True)
+        self.run_async(label, worker, notify=True, folder=folder)
 
     # Nome antigo, mantido para compatibilidade
     def download_youtube(self):
@@ -1077,18 +1087,18 @@ class BaixadorApp(tk.Tk):
         kind = self.spot_kind.get()
         bitrate = self.bitrate.get()
         names = {"musica": "música", "playlist": "playlist", "album": "álbum"}
+        folders = ensure_categories(self.destino_path())
+        folder = folders[{"musica": "spotify_musicas",
+                          "playlist": "spotify_playlists",
+                          "album": "spotify_albuns"}[kind]]
 
         def worker():
-            folders = ensure_categories(self.destino_path())
-            folder = folders[{"musica": "spotify_musicas",
-                              "playlist": "spotify_playlists",
-                              "album": "spotify_albuns"}[kind]]
             return self.run_process(
                 spotify_command(link, kind, bitrate, find_tool("ffmpeg")),
                 cwd=folder,
                 friendly=f"Baixando {names[kind]} do Spotify em MP3 {bitrate}: {link}")
 
-        self.run_async(f"Spotify - {names[kind]}", worker, notify=True)
+        self.run_async(f"Spotify - {names[kind]}", worker, notify=True, folder=folder)
 
     def toggle_web(self):
         if self.web_process and self.web_process.poll() is None:

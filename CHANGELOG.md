@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.1.7
+- O botão "Abrir pasta" do pop-up de conclusão agora abre a pasta
+  específica do download: por exemplo YouTube/Videos, Instagram/Audios,
+  TikTok/Videos, X/Audios ou Spotify/Playlists.
+
 ## 1.1.6
 - Correção da barrinha de progresso: agora ela mostra a porcentagem
   subindo de 0% até 100% durante o download, com velocidade e tempo
