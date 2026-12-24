@@ -60,6 +60,7 @@ https://github.com/user-attachments/assets/8c976633-f282-46bb-a836-f9e7dcf7be09
 ## 🚀 Como usar
 
 1. Baixe o **`EuQueroEuPosso.exe`** na página de [Releases](../../releases).
+   - 🎒 **Modo portátil:** baixe o **`EuQueroEuPosso-PORTATIL.zip`**, extraia numa pasta ou pendrive e abra o executável de dentro. Ele guarda tudo numa pastinha ao lado dele, sem instalar nada no computador.
 2. Dê dois cliques nele. **Não precisa instalar Python nem nada** — o executável já leva tudo dentro dele.
 3. Na primeira vez, ele se prepara por menos de um minuto e baixa o que falta (FFmpeg e Deno). Nas próximas, abre direto.
 4. Escolha a categoria, cole o link e clique em **Baixar**. É isso!
