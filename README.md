@@ -1,0 +1,91 @@
+# 💪 Eu Quero Eu Posso
+
+**Um aplicativo simples para Windows que baixa vídeos e músicas de vários lugares, tudo organizado por categorias — num executável só, sem precisar instalar nada.**
+
+> Eu quero, eu posso! 💪
+
+---
+
+## ⚠️ AVISO IMPORTANTE: NÃO USE VPN
+
+> **Não baixe com VPN ligada!** Com VPN, o YouTube (e outros sites) pode achar que você é um robô e bloquear o download com o erro:
+>
+> `Sign in to confirm you're not a bot`
+>
+> Desligue a VPN antes de baixar. Se o erro aparecer mesmo sem VPN, faça login no YouTube pelo Edge ou Firefox, feche o navegador e tente de novo — o aplicativo tenta outra vez sozinho usando o seu login do navegador.
+
+---
+
+## ✨ O que o aplicativo faz
+
+### 🎬 Vídeos
+Baixe de **YouTube, TikTok, Instagram e X** (antigo Twitter):
+
+- Vídeo ou playlist em **MP4**
+- Só o áudio em **MP3 320 kbps**
+- Cada plataforma salva na sua pastinha: `YouTube\Videos`, `TikTok\Videos`, `Instagram\Videos`, `X\Videos` (e o mesmo para os áudios)
+
+### 🎵 Spotify
+- Uma **música**, uma **playlist** inteira ou um **álbum**
+- Qualidade do MP3 à sua escolha: **320k, 256k, 192k ou 128k**
+- Interface web do spotDL para quem prefere colar os links no navegador
+- Playlists e álbuns vão para subpastas com o nome deles
+
+### 🛠️ Ferramentas
+- Baixar e atualizar as dependências com um clique
+- Reparar a instalação se algo der errado
+- Ver as versões instaladas
+- Trocar a pasta onde os downloads são salvos
+
+### 💡 Detalhes que fazem diferença
+- **Barrinha de progresso de verdade**, com porcentagem, velocidade e tempo restante
+- **Pop-up de conclusão com som** de notificação do Windows quando o download termina
+- Se o site pedir login, o aplicativo **tenta de novo sozinho** usando o login do seu navegador
+- Interface escura, simples e organizada por categorias
+
+---
+
+## 🚀 Como usar
+
+1. Baixe o **`EuQueroEuPosso.exe`** na página de [Releases](../../releases).
+2. Dê dois cliques nele. **Não precisa instalar Python nem nada** — o executável já leva tudo dentro dele.
+3. Na primeira vez, ele se prepara por menos de um minuto e baixa o que falta (FFmpeg e Deno). Nas próximas, abre direto.
+4. Escolha a categoria, cole o link e clique em **Baixar**. É isso!
+
+> 💡 Como o executável não tem assinatura digital, o Windows pode mostrar a tela azul do SmartScreen na primeira vez. Clique em **"Mais informações" → "Executar assim mesmo"**.
+
+### Requisitos
+- Windows 64 bits
+- Internet (para baixar os arquivos e, na primeira vez, as dependências)
+- **Sem VPN ligada** durante os downloads (veja o aviso no topo)
+
+---
+
+## ❓ Problemas comuns
+
+**"Sign in to confirm you're not a bot"**
+O YouTube pediu login. Desligue a VPN, faça login no YouTube pelo Edge ou Firefox, feche o navegador e tente de novo. O aplicativo tenta automaticamente com o seu login.
+
+**Instagram não baixou**
+Conteúdo privado ou que pede login pode não baixar. Faça login no Instagram pelo navegador e tente de novo.
+
+**O Windows bloqueou o executável**
+É o SmartScreen, porque o aplicativo é novo e sem assinatura digital. Clique em "Mais informações" → "Executar assim mesmo".
+
+**Algo parou de funcionar**
+Vá em **Ferramentas → Atualizar tudo**. Se continuar, use **Ferramentas → Reparar instalação**.
+
+---
+
+## 🔧 Para quem quer ver o código
+
+- `app.py` — o aplicativo (Python + Tkinter), organizado nas categorias Vídeos, Spotify e Ferramentas
+- `launcher.c` — o lançador do executável único: na primeira abertura, extrai o aplicativo embutido para `AppData\Local` e abre sem janela de CMD
+
+Por baixo dos panos, o aplicativo usa o [yt-dlp](https://github.com/yt-dlp/yt-dlp) para os vídeos e o [spotDL](https://github.com/spotDL/spotify-downloader) para o Spotify.
+
+---
+
+## ⚖️ Aviso
+
+Use o aplicativo apenas para baixar conteúdo que você tem o direito de baixar, respeitando os termos de uso de cada plataforma e os direitos autorais dos criadores.

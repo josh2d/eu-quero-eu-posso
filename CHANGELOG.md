@@ -1,0 +1,26 @@
+# Histórico de versões
+
+## 1.1.4
+- Se o YouTube (ou TikTok, Instagram, X) pedir login com o erro
+  "Sign in to confirm you're not a bot", o aplicativo tenta de novo
+  automaticamente usando o login salvo no navegador instalado
+  (Firefox, Edge, Chrome, Brave, Opera ou Vivaldi).
+- Na primeira abertura, o yt-dlp já é atualizado para a versão mais nova.
+
+## 1.1.3
+- O aplicativo ganhou o nome **Eu Quero Eu Posso**.
+
+## 1.1.1
+- Barrinha de progresso de verdade: porcentagem real do download,
+  velocidade, tempo restante e item atual em playlists.
+  No Spotify, mostra quantas músicas já foram concluídas.
+
+## 1.1.0
+- A categoria YouTube virou **Vídeos**: YouTube, TikTok, Instagram e X,
+  em MP4 ou MP3, com pastas separadas por plataforma.
+- Pop-up de conclusão (ou de erro) com o som de notificação do Windows.
+
+## 1.0.0
+- Primeira versão do executável único, reunindo os downloads de
+  YouTube e Spotify num aplicativo só, organizado por categorias,
+  sem precisar instalar Python e sem abrir o CMD.
