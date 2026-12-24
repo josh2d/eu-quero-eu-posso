@@ -59,7 +59,7 @@ APP_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = APP_DIR / "config.json"
 SPOTDL_DIR = Path.home() / ".spotdl"
 BITRATES = ["320k", "256k", "192k", "128k"]
-APP_VERSION = "1.1.4"
+APP_VERSION = "1.1.5"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -377,6 +377,14 @@ class BaixadorApp(tk.Tk):
 
         self._build_layout()
         self.show_page("youtube")
+
+        # Marca d'água discretinha no canto inferior direito
+        watermark = tk.Label(
+            self, text="Eu Quero Eu Posso \u2022 josh2d",
+            bg=BG, fg="#454e63", font=(FONT, 9, "italic"),
+        )
+        watermark.place(relx=1.0, rely=1.0, x=-14, y=-6, anchor="se")
+        watermark.lift()
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.after(100, self._poll_events)
         self.after(400, self.refresh_versions_async)

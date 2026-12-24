@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.1.5
+- Marca d'água discretinha no canto inferior direito do aplicativo:
+  "Eu Quero Eu Posso • josh2d".
+
 ## 1.1.4
 - Se o YouTube (ou TikTok, Instagram, X) pedir login com o erro
   "Sign in to confirm you're not a bot", o aplicativo tenta de novo
