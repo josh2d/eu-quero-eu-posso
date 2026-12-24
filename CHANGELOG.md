@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.2.0
+- 🌎 **Inglês no aplicativo**: seletor **PT/EN** na barra lateral traduz
+  botões, telas, pop-up e mensagens. Na primeira abertura, segue o
+  idioma do Windows (português continua em português; outros idiomas
+  abrem em inglês) e a escolha fica salva.
+- 🎒 **Modo portátil** em ZIP na página de releases: guarda tudo numa
+  pastinha ao lado do executável, sem instalar nada (ótimo para pendrive).
+- Descrição do repositório também em inglês (`README.en.md`).
+
 ## 1.1.8
 - Correção de erro no Spotify: playlist ou música com símbolo no nome
   (por exemplo ♫) fazia o registro encher de "Logging error" e o

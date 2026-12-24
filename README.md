@@ -50,6 +50,7 @@ Baixe de **YouTube, TikTok, Instagram e X** (antigo Twitter):
 - **Pop-up de conclusão com som** de notificação do Windows quando o download termina
 - Se o site pedir login, o aplicativo **tenta de novo sozinho** usando o login do seu navegador
 - Interface escura, simples e organizada por categorias
+- 🌎 **Português e inglês**: seletor **PT/EN** na barra lateral (na primeira vez, segue o idioma do Windows)
 
 ---
 

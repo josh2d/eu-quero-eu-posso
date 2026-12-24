@@ -50,6 +50,7 @@ Download from **YouTube, TikTok, Instagram and X** (formerly Twitter):
 - **Completion pop-up with the Windows notification sound** when a download finishes
 - If a site asks for login, the app **automatically retries** using your browser login
 - Dark, simple interface organized by category
+- 🌎 **Portuguese and English**: **PT/EN** selector in the sidebar (on first run, it follows your Windows language)
 
 ---
 
@@ -69,7 +70,6 @@ https://github.com/user-attachments/assets/8c976633-f282-46bb-a836-f9e7dcf7be09
 
 > 💡 Since the executable has no digital signature, Windows may show the blue SmartScreen warning the first time. Click **"More info" → "Run anyway"**.
 
-> 🇧🇷 Note: the app interface is currently in Portuguese, but it is simple and organized by category: **Vídeos** (Videos), **Spotify** and **Ferramentas** (Tools).
 
 ### Requirements
 - 64-bit Windows

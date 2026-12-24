@@ -59,7 +59,109 @@ APP_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = APP_DIR / "config.json"
 SPOTDL_DIR = Path.home() / ".spotdl"
 BITRATES = ["320k", "256k", "192k", "128k"]
-APP_VERSION = "1.1.8"
+
+# ----------------------------------------------------------------------
+# Idiomas: portugues (padrao) e ingles. O seletor PT/EN fica na barra
+# lateral e a escolha fica salva no config.json. Na primeira vez, segue
+# o idioma do Windows: portugues continua em portugues, o resto abre
+# em ingles.
+# ----------------------------------------------------------------------
+LANG = "pt"
+
+TR = {
+    "Eu Quero Eu Posso - Vídeos + Spotify": "Eu Quero Eu Posso - Videos + Spotify",
+    "Vídeos + Spotify": "Videos + Spotify",
+    "▶   Vídeos": "▶   Videos",
+    "⚙   Ferramentas": "⚙   Tools",
+    "Tudo num aplicativo só,\norganizado por categorias.":
+        "Everything in one app,\norganized by category.",
+    "Salvando em:": "Saving to:",
+    "Trocar pasta": "Change folder",
+    "Abrir pasta": "Open folder",
+    "Registro": "Log",
+    "Cancelar": "Cancel",
+    "Colar": "Paste",
+    "Vídeos": "Videos",
+    "YouTube, TikTok, Instagram e X — vídeo em MP4 ou áudio em MP3.":
+        "YouTube, TikTok, Instagram and X — video in MP4 or audio in MP3.",
+    "De onde você quer baixar?": "Where do you want to download from?",
+    "O que você quer baixar?": "What do you want to download?",
+    "Vídeo  MP4": "Video  MP4",
+    "Áudio  MP3 320 kbps": "Audio  MP3 320 kbps",
+    "Música, playlist ou álbum em MP3, organizado por categoria.":
+        "Song, playlist or album in MP3, organized by category.",
+    "Uma música": "One song",
+    "Uma playlist": "One playlist",
+    "Um álbum": "One album",
+    "Link do Spotify": "Spotify link",
+    "Qualidade:": "Quality:",
+    "Playlists e álbuns vão para subpastas com o nome deles.":
+        "Playlists and albums go into subfolders named after them.",
+    "⬇   Baixar do Spotify": "⬇   Download from Spotify",
+    "Abrir interface web do spotDL": "Open spotDL web interface",
+    "Parar interface web": "Stop web interface",
+    "Ferramentas": "Tools",
+    "Dependências, atualizações e a pasta de destino.":
+        "Dependencies, updates and the destination folder.",
+    "O que está instalado": "What is installed",
+    "verificando...": "checking...",
+    "Manutenção": "Maintenance",
+    "Baixar dependências": "Download dependencies",
+    "Atualizar tudo": "Update everything",
+    "Reparar instalação": "Repair installation",
+    "Ver versões": "Check versions",
+    "Pronto": "Ready",
+    "Trabalhando...": "Working...",
+    "Cancelado": "Cancelled",
+    "Concluído": "Done",
+    "Terminou com erro": "Finished with an error",
+    "Fechar": "Close",
+    "Download concluído!": "Download complete!",
+    "Download não concluído": "Download not completed",
+    "Já tem uma tarefa rodando. Aguarde ou cancele.":
+        "A task is already running. Please wait or cancel it.",
+    "Cole o link do Spotify primeiro.": "Paste the Spotify link first.",
+    "O link não parece ser do Spotify. Tentar mesmo assim?":
+        "This link does not look like a Spotify link. Try anyway?",
+    "Tudo pronto. Escolha uma categoria e cole o link.":
+        "All set. Pick a category and paste the link.",
+    "Vou baixar tudo o que precisa primeiro...":
+        "Downloading everything needed first...",
+    "Use Ferramentas > Baixar dependências.":
+        "Use Tools > Download dependencies.",
+    "Cancelando...": "Cancelling...",
+    "Interface web do spotDL fechada.": "spotDL web interface closed.",
+    "Pastas das categorias criadas: Vídeos e Spotify.":
+        "Category folders created: Videos and Spotify.",
+    "Onde deseja salvar os downloads?": "Where do you want to save downloads?",
+    "Dependências faltando: ": "Missing dependencies: ",
+    "Faltam dependências: ": "Missing dependencies: ",
+    "música": "song",
+    "álbum": "album",
+}
+
+
+def t(text: str) -> str:
+    """Traduz um texto da interface para o idioma escolhido."""
+    if LANG == "en":
+        return TR.get(text, text)
+    return text
+
+
+def detect_language() -> str:
+    """Portugues se o Windows estiver em portugues; ingles nos outros casos."""
+    try:
+        import locale
+        name = (locale.getdefaultlocale()[0] or "").lower()
+    except Exception:
+        name = ""
+    if not name:
+        for var in ("LANG", "LC_ALL", "LANGUAGE"):
+            name = os.environ.get(var, "").lower()
+            if name:
+                break
+    return "pt" if name.startswith("pt") else "en"
+APP_VERSION = "1.2.0"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -68,23 +170,27 @@ PLATFORMS = {
         "domains": ("youtube.com", "youtu.be"),
         "hint": "Link de vídeo = 1 arquivo. Link de playlist = a lista toda, "
                 "numa pastinha com o nome dela.",
+        "hint_en": "Video link = 1 file. Playlist link = the whole list, in a folder named after it.",
     },
     "tiktok": {
         "name": "TikTok", "color": TIKTOK, "folder": "TikTok",
         "domains": ("tiktok.com",),
         "hint": "Cole o link do vídeo do TikTok. Dá para baixar o vídeo em MP4 "
                 "ou só o áudio em MP3.",
+        "hint_en": "Paste the TikTok video link. Download the video in MP4 or just the audio in MP3.",
     },
     "instagram": {
         "name": "Instagram", "color": INSTAGRAM, "folder": "Instagram",
         "domains": ("instagram.com",),
         "hint": "Cole o link do reels ou do vídeo. Conteúdo privado ou que "
                 "pede login pode não baixar.",
+        "hint_en": "Paste the reel or video link. Private content or content that requires login may not download.",
     },
     "x": {
         "name": "X", "color": X_COLOR, "folder": "X",
         "domains": ("x.com", "twitter.com"),
         "hint": "Cole o link do post do X (antigo Twitter) que tem o vídeo.",
+        "hint_en": "Paste the link to the X (formerly Twitter) post with the video.",
     },
 }
 
@@ -97,7 +203,8 @@ def default_destino() -> Path:
 
 
 def load_config() -> dict:
-    config = {"destino": str(default_destino()), "bitrate": "320k"}
+    config = {"destino": str(default_destino()), "bitrate": "320k",
+              "idioma": detect_language()}
     try:
         if CONFIG_FILE.exists():
             saved = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
@@ -107,6 +214,8 @@ def load_config() -> dict:
         pass
     if config.get("bitrate") not in BITRATES:
         config["bitrate"] = "320k"
+    if config.get("idioma") not in ("pt", "en"):
+        config["idioma"] = detect_language()
     return config
 
 
@@ -350,7 +459,10 @@ def no_window_kwargs() -> dict:
 class BaixadorApp(tk.Tk):
     def __init__(self, auto_setup: bool = True):
         super().__init__()
-        self.title("Eu Quero Eu Posso - Vídeos + Spotify")
+        self.config_data = load_config()
+        global LANG
+        LANG = self.config_data.get("idioma", "pt")
+        self.title(t("Eu Quero Eu Posso - Vídeos + Spotify"))
         self.geometry("1040x760")
         self.minsize(900, 640)
         self.configure(bg=BG)
@@ -363,13 +475,12 @@ class BaixadorApp(tk.Tk):
             except Exception:
                 pass
 
-        self.config_data = load_config()
         self.destino = tk.StringVar(value=self.config_data["destino"])
         self.bitrate = tk.StringVar(value=self.config_data["bitrate"])
         self.yt_kind = tk.StringVar(value="video")
         self.platform = tk.StringVar(value="youtube")
         self.spot_kind = tk.StringVar(value="playlist")
-        self.status = tk.StringVar(value="Pronto")
+        self.status = tk.StringVar(value=t("Pronto"))
         self.current_page = tk.StringVar(value="youtube")
 
         self.events = queue.Queue()
@@ -401,14 +512,14 @@ class BaixadorApp(tk.Tk):
 
         missing = missing_dependencies()
         if missing and auto_setup:
-            self.log("Faltam dependências: " + ", ".join(missing))
-            self.log("Vou baixar tudo o que precisa primeiro...")
+            self.log(t("Faltam dependências: ") + ", ".join(missing))
+            self.log(t("Vou baixar tudo o que precisa primeiro..."))
             self.after(700, lambda: self.start_setup("check"))
         elif missing:
-            self.log("Dependências faltando: " + ", ".join(missing))
-            self.log("Use Ferramentas > Baixar dependências.")
+            self.log(t("Dependências faltando: ") + ", ".join(missing))
+            self.log(t("Use Ferramentas > Baixar dependências."))
         else:
-            self.log("Tudo pronto. Escolha uma categoria e cole o link.")
+            self.log(t("Tudo pronto. Escolha uma categoria e cole o link."))
 
     # ---------------- construcao da tela ----------------
     def _build_layout(self):
@@ -427,13 +538,13 @@ class BaixadorApp(tk.Tk):
                  font=(FONT, 30, "bold")).grid(row=0, column=0, pady=(26, 0))
         tk.Label(bar, text="Eu Quero\nEu Posso", bg=SIDEBAR, fg=TEXT,
                  font=(FONT, 19, "bold"), justify="center").grid(row=1, column=0)
-        tk.Label(bar, text="Vídeos + Spotify", bg=SIDEBAR, fg=MUTED,
+        tk.Label(bar, text=t("Vídeos + Spotify"), bg=SIDEBAR, fg=MUTED,
                  font=(FONT, 10)).grid(row=2, column=0, pady=(4, 26))
 
         items = [
-            ("youtube", "▶   Vídeos", YOUTUBE),
+            ("youtube", t("▶   Vídeos"), YOUTUBE),
             ("spotify", "♪   Spotify", SPOTIFY),
-            ("ferramentas", "⚙   Ferramentas", ACCENT),
+            ("ferramentas", t("⚙   Ferramentas"), ACCENT),
         ]
         for row, (key, label, _color) in enumerate(items, start=3):
             btn = tk.Button(
@@ -447,11 +558,24 @@ class BaixadorApp(tk.Tk):
             self.nav_buttons[key] = btn
 
         tk.Label(
-            bar, text="Tudo num aplicativo só,\norganizado por categorias.",
+            bar, text=t("Tudo num aplicativo só,\norganizado por categorias."),
             bg=SIDEBAR, fg=MUTED, font=(FONT, 9), justify="center",
         ).grid(row=8, column=0, pady=(30, 4))
-        tk.Label(bar, text=f"versão {APP_VERSION}", bg=SIDEBAR, fg=MUTED,
+        tk.Label(bar, text=(f"version {APP_VERSION}" if LANG == "en" else f"versão {APP_VERSION}"), bg=SIDEBAR, fg=MUTED,
                  font=(FONT, 8)).grid(row=9, column=0, pady=(0, 16))
+        lang_row = tk.Frame(bar, bg=SIDEBAR)
+        lang_row.grid(row=6, column=0, pady=(18, 0))
+        for code, label in (("pt", "PT"), ("en", "EN")):
+            selected = LANG == code
+            tk.Button(
+                lang_row, text=label, relief="flat", bd=0,
+                highlightthickness=0, cursor="hand2",
+                bg=ACCENT if selected else SECONDARY,
+                fg="white" if selected else MUTED,
+                activebackground=ACCENT_HOVER, activeforeground="white",
+                font=(FONT, 10, "bold"), padx=16, pady=6,
+                command=lambda c=code: self.change_language(c),
+            ).pack(side="left", padx=4)
         bar.grid_rowconfigure(7, weight=1)
 
     def _build_main(self):
@@ -465,13 +589,13 @@ class BaixadorApp(tk.Tk):
                        highlightthickness=1)
         top.grid(row=0, column=0, sticky="ew", pady=(0, 14))
         top.grid_columnconfigure(1, weight=1)
-        tk.Label(top, text="Salvando em:", bg=CARD, fg=MUTED,
+        tk.Label(top, text=t("Salvando em:"), bg=CARD, fg=MUTED,
                  font=(FONT, 10, "bold")).grid(row=0, column=0, padx=(14, 6), pady=10)
         tk.Label(top, textvariable=self.destino, bg=CARD, fg=TEXT,
                  font=(FONT, 10), anchor="w").grid(row=0, column=1, sticky="ew", pady=10)
-        self._button(top, "Trocar pasta", self.change_destino,
+        self._button(top, t("Trocar pasta"), self.change_destino,
                      SECONDARY, SECONDARY_HOVER).grid(row=0, column=2, padx=6, pady=8)
-        self._button(top, "Abrir pasta", self.open_destino,
+        self._button(top, t("Abrir pasta"), self.open_destino,
                      SECONDARY, SECONDARY_HOVER).grid(row=0, column=3, padx=(0, 10), pady=8)
 
         # Paginas
@@ -490,14 +614,14 @@ class BaixadorApp(tk.Tk):
                           highlightthickness=1)
         bottom.grid(row=2, column=0, sticky="ew", pady=(14, 0))
         bottom.grid_columnconfigure(1, weight=1)
-        tk.Label(bottom, text="Registro", bg=CARD, fg=TEXT,
+        tk.Label(bottom, text=t("Registro"), bg=CARD, fg=TEXT,
                  font=(FONT, 10, "bold")).grid(row=0, column=0, padx=14, pady=(10, 4), sticky="w")
         self.progress_label = tk.Label(bottom, text="", bg=CARD, fg=ACCENT,
                                        font=(FONT, 11, "bold"))
         self.progress_label.grid(row=0, column=1, pady=(10, 4), sticky="e")
         tk.Label(bottom, textvariable=self.status, bg=CARD, fg=MUTED,
                  font=(FONT, 10)).grid(row=0, column=2, padx=(10, 0), pady=(10, 4), sticky="e")
-        self.cancel_btn = self._button(bottom, "Cancelar", self.cancel_current,
+        self.cancel_btn = self._button(bottom, t("Cancelar"), self.cancel_current,
                                        SECONDARY, SECONDARY_HOVER)
         self.cancel_btn.grid(row=0, column=3, padx=(10, 12), pady=(8, 4))
         self.cancel_btn.configure(state="disabled")
@@ -581,7 +705,7 @@ class BaixadorApp(tk.Tk):
         row.grid_columnconfigure(0, weight=1)
         entry = self._entry(row)
         entry.grid(row=0, column=0, sticky="ew", ipady=9)
-        self._button(row, "Colar", lambda: self.paste_into(entry),
+        self._button(row, t("Colar"), lambda: self.paste_into(entry),
                      SECONDARY, SECONDARY_HOVER).grid(row=0, column=1, padx=(8, 0))
         entry.bind("<Return>", lambda _e: download_command())
         return row, entry
@@ -603,12 +727,12 @@ class BaixadorApp(tk.Tk):
     def _build_videos_page(self, parent):
         page = tk.Frame(parent, bg=BG)
         self._page_title(
-            page, "Vídeos",
-            "YouTube, TikTok, Instagram e X — vídeo em MP4 ou áudio em MP3.",
+            page, t("Vídeos"),
+            t("YouTube, TikTok, Instagram e X — vídeo em MP4 ou áudio em MP3."),
             ACCENT)
         card = self._card(page)
 
-        tk.Label(card, text="De onde você quer baixar?", bg=CARD, fg=TEXT,
+        tk.Label(card, text=t("De onde você quer baixar?"), bg=CARD, fg=TEXT,
                  font=(FONT, 11, "bold")).grid(row=0, column=0, sticky="w")
         platforms_row = tk.Frame(card, bg=CARD)
         platforms_row.grid(row=1, column=0, sticky="w", pady=(10, 16))
@@ -624,10 +748,10 @@ class BaixadorApp(tk.Tk):
             btn.pack(side="left", padx=(0, 8))
             self.platform_buttons[key] = btn
 
-        tk.Label(card, text="O que você quer baixar?", bg=CARD, fg=TEXT,
+        tk.Label(card, text=t("O que você quer baixar?"), bg=CARD, fg=TEXT,
                  font=(FONT, 11, "bold")).grid(row=2, column=0, sticky="w")
         self._segmented(card, self.yt_kind,
-                        [("video", "Vídeo  MP4"), ("audio", "Áudio  MP3 320 kbps")],
+                        [("video", t("Vídeo  MP4")), ("audio", t("Áudio  MP3 320 kbps"))],
                         ACCENT).grid(row=3, column=0, sticky="w", pady=(10, 16))
 
         self.video_link_label = tk.Label(
@@ -656,23 +780,31 @@ class BaixadorApp(tk.Tk):
             selected = name == key
             btn.configure(bg=PLATFORMS[name]["color"] if selected else SECONDARY,
                           fg="white" if selected else MUTED)
-        self.video_link_label.configure(text=f"Link do {platform['name']}")
-        self.video_download_btn.configure(text=f"⬇   Baixar do {platform['name']}")
-        self.video_hint.configure(text=platform["hint"])
+        if LANG == "en":
+            self.video_link_label.configure(text=f"{platform['name']} link")
+            self.video_download_btn.configure(
+                text=f"⬇   Download from {platform['name']}")
+            self.video_hint.configure(
+                text=platform.get("hint_en", platform["hint"]))
+        else:
+            self.video_link_label.configure(text=f"Link do {platform['name']}")
+            self.video_download_btn.configure(
+                text=f"⬇   Baixar do {platform['name']}")
+            self.video_hint.configure(text=platform["hint"])
 
     def _build_spotify_page(self, parent):
         page = tk.Frame(parent, bg=BG)
-        self._page_title(page, "Spotify", "Música, playlist ou álbum em MP3, organizado por categoria.", SPOTIFY)
+        self._page_title(page, "Spotify", t("Música, playlist ou álbum em MP3, organizado por categoria."), SPOTIFY)
         card = self._card(page)
 
-        tk.Label(card, text="O que você quer baixar?", bg=CARD, fg=TEXT,
+        tk.Label(card, text=t("O que você quer baixar?"), bg=CARD, fg=TEXT,
                  font=(FONT, 11, "bold")).grid(row=0, column=0, sticky="w")
         self._segmented(card, self.spot_kind,
-                        [("musica", "Uma música"), ("playlist", "Uma playlist"),
-                         ("album", "Um álbum")],
+                        [("musica", t("Uma música")), ("playlist", t("Uma playlist")),
+                         ("album", t("Um álbum"))],
                         SPOTIFY).grid(row=1, column=0, sticky="w", pady=(10, 18))
 
-        tk.Label(card, text="Link do Spotify", bg=CARD, fg=TEXT,
+        tk.Label(card, text=t("Link do Spotify"), bg=CARD, fg=TEXT,
                  font=(FONT, 11, "bold")).grid(row=2, column=0, sticky="w")
         spot_row, self.spot_link = self._link_row(card, self.download_spotify)
         spot_row.grid(row=3, column=0, sticky="ew", pady=(8, 18))
@@ -680,31 +812,31 @@ class BaixadorApp(tk.Tk):
         row = tk.Frame(card, bg=CARD)
         row.grid(row=4, column=0, sticky="ew")
         row.grid_columnconfigure(2, weight=1)
-        tk.Label(row, text="Qualidade:", bg=CARD, fg=TEXT,
+        tk.Label(row, text=t("Qualidade:"), bg=CARD, fg=TEXT,
                  font=(FONT, 11, "bold")).grid(row=0, column=0, padx=(0, 8))
         combo = ttk.Combobox(row, textvariable=self.bitrate, values=BITRATES,
                              state="readonly", width=9, font=(FONT, 11))
         combo.grid(row=0, column=1)
         combo.bind("<<ComboboxSelected>>", lambda _e: self.persist_config())
-        tk.Label(row, text="Playlists e álbuns vão para subpastas com o nome deles.",
+        tk.Label(row, text=t("Playlists e álbuns vão para subpastas com o nome deles."),
                  bg=CARD, fg=MUTED, font=(FONT, 9)).grid(row=0, column=2, sticky="w", padx=14)
 
-        btn = self._button(card, "⬇   Baixar do Spotify", self.download_spotify,
+        btn = self._button(card, t("⬇   Baixar do Spotify"), self.download_spotify,
                            SPOTIFY, SPOTIFY_HOVER, font_size=12, pady=12)
         btn.grid(row=5, column=0, sticky="ew", pady=(18, 10))
         self.action_buttons.append(btn)
 
-        self.web_btn = self._button(card, "Abrir interface web do spotDL",
+        self.web_btn = self._button(card, t("Abrir interface web do spotDL"),
                                     self.toggle_web, SECONDARY, SECONDARY_HOVER)
         self.web_btn.grid(row=6, column=0, sticky="ew")
         return page
 
     def _build_tools_page(self, parent):
         page = tk.Frame(parent, bg=BG)
-        self._page_title(page, "Ferramentas", "Dependências, atualizações e a pasta de destino.", ACCENT)
+        self._page_title(page, t("Ferramentas"), t("Dependências, atualizações e a pasta de destino."), ACCENT)
 
         card = self._card(page)
-        tk.Label(card, text="O que está instalado", bg=CARD, fg=TEXT,
+        tk.Label(card, text=t("O que está instalado"), bg=CARD, fg=TEXT,
                  font=(FONT, 11, "bold")).grid(row=0, column=0, columnspan=3, sticky="w")
         names = ["Python", "yt-dlp", "spotDL", "FFmpeg", "Deno"]
         for i, name in enumerate(names):
@@ -714,30 +846,32 @@ class BaixadorApp(tk.Tk):
             card.grid_columnconfigure(c, weight=1)
             tk.Label(cell, text=name, bg=SECONDARY, fg=MUTED,
                      font=(FONT, 9, "bold")).pack(anchor="w", padx=12, pady=(8, 0))
-            label = tk.Label(cell, text="verificando...", bg=SECONDARY, fg=TEXT,
+            label = tk.Label(cell, text=t("verificando..."), bg=SECONDARY, fg=TEXT,
                              font=(FONT, 10, "bold"), wraplength=190, justify="left")
             label.pack(anchor="w", padx=12, pady=(0, 8))
             self.version_labels[name] = label
 
         card2 = self._card(page)
-        tk.Label(card2, text="Manutenção", bg=CARD, fg=TEXT,
+        tk.Label(card2, text=t("Manutenção"), bg=CARD, fg=TEXT,
                  font=(FONT, 11, "bold")).grid(row=0, column=0, columnspan=3, sticky="w")
         card2.grid_columnconfigure(0, weight=1)
         card2.grid_columnconfigure(1, weight=1)
         card2.grid_columnconfigure(2, weight=1)
         actions = [
-            ("Baixar dependências", lambda: self.start_setup("check")),
-            ("Atualizar tudo", lambda: self.start_setup("update")),
-            ("Reparar instalação", lambda: self.start_setup("repair")),
-            ("Ver versões", self.refresh_versions_async),
-            ("Abrir pasta", self.open_destino),
-            ("Trocar pasta", self.change_destino),
+            (t("Baixar dependências"), lambda: self.start_setup("check")),
+            (t("Atualizar tudo"), lambda: self.start_setup("update")),
+            (t("Reparar instalação"), lambda: self.start_setup("repair")),
+            (t("Ver versões"), self.refresh_versions_async),
+            (t("Abrir pasta"), self.open_destino),
+            (t("Trocar pasta"), self.change_destino),
         ]
         for i, (label, command) in enumerate(actions):
             r, c = divmod(i, 3)
             btn = self._button(card2, label, command, SECONDARY, SECONDARY_HOVER)
             btn.grid(row=r + 1, column=c, sticky="ew", padx=(0, 8), pady=(10, 0))
-            if "dependências" in label or "Atualizar" in label or "Reparar" in label:
+            if any(word in label for word in
+                   ("dependências", "Atualizar", "Reparar",
+                    "dependencies", "Update", "Repair")):
                 self.action_buttons.append(btn)
         return page
 
@@ -765,15 +899,33 @@ class BaixadorApp(tk.Tk):
             entry.insert(0, text)
 
     def persist_config(self):
-        self.config_data = {"destino": self.destino.get(), "bitrate": self.bitrate.get()}
+        self.config_data = {"destino": self.destino.get(),
+                            "bitrate": self.bitrate.get(),
+                            "idioma": LANG}
         save_config(self.config_data)
+
+    def change_language(self, code):
+        """Troca o idioma, salva a escolha e reabre o aplicativo."""
+        if code == LANG or self.running:
+            return
+        self.config_data = {"destino": self.destino.get(),
+                            "bitrate": self.bitrate.get(),
+                            "idioma": code}
+        save_config(self.config_data)
+        try:
+            subprocess.Popen(
+                [sys.executable, str(APP_DIR / "app.py")],
+                cwd=str(APP_DIR), env=subprocess_env(), **no_window_kwargs())
+        except Exception:
+            return
+        self.destroy()
 
     def destino_path(self) -> Path:
         return Path(self.destino.get()).expanduser()
 
     def change_destino(self):
         chosen = filedialog.askdirectory(
-            title="Onde deseja salvar os downloads?",
+            title=t("Onde deseja salvar os downloads?"),
             initialdir=str(self.destino_path()),
         )
         if not chosen:
@@ -782,7 +934,7 @@ class BaixadorApp(tk.Tk):
         self.persist_config()
         ensure_categories(Path(chosen))
         self.log(f"Pasta de destino: {chosen}")
-        self.log("Pastas das categorias criadas: Vídeos e Spotify.")
+        self.log(t("Pastas das categorias criadas: Vídeos e Spotify."))
 
     def open_destino(self):
         try:
@@ -818,18 +970,18 @@ class BaixadorApp(tk.Tk):
                     notify = self.current_notify
                     self._set_running(False)
                     if was_cancelled:
-                        self.status.set("Cancelado")
+                        self.status.set(t("Cancelado"))
                         self.log(f"{label}: cancelado.")
                     elif code == 0:
                         self.progress.stop()
                         self.progress.configure(mode="determinate", value=100)
                         self.progress_label.configure(text="100%")
-                        self.status.set("Concluído")
+                        self.status.set(t("Concluído"))
                         self.log(f"{label}: concluído. Arquivos em {self.destino.get()}")
                         if notify:
                             self.show_completion_popup(True, label)
                     else:
-                        self.status.set("Terminou com erro")
+                        self.status.set(t("Terminou com erro"))
                         self.log(f"{label}: terminou com erro (código {code}). "
                                  "Confira o registro acima.")
                         if notify:
@@ -837,8 +989,8 @@ class BaixadorApp(tk.Tk):
                     self.refresh_versions_async()
                 elif kind == "web_done":
                     self.web_process = None
-                    self.web_btn.configure(text="Abrir interface web do spotDL")
-                    self.log("Interface web do spotDL fechada.")
+                    self.web_btn.configure(text=t("Abrir interface web do spotDL"))
+                    self.log(t("Interface web do spotDL fechada."))
         except queue.Empty:
             pass
         self.after(100, self._poll_events)
@@ -851,7 +1003,7 @@ class BaixadorApp(tk.Tk):
             btn.configure(state="disabled" if running else "normal")
         self.cancel_btn.configure(state="normal" if running else "disabled")
         if running:
-            self.status.set(label or "Trabalhando...")
+            self.status.set(label or t("Trabalhando..."))
             if determinate:
                 self.progress.stop()
                 self.progress.configure(mode="determinate", value=0)
@@ -866,7 +1018,7 @@ class BaixadorApp(tk.Tk):
     def run_async(self, label, worker, notify=False, folder=None):
         if self.running:
             messagebox.showinfo("Eu Quero Eu Posso",
-                                "Já tem uma tarefa rodando. Aguarde ou cancele.")
+                                t("Já tem uma tarefa rodando. Aguarde ou cancele."))
             return
         self.current_notify = notify
         self.current_folder = folder
@@ -918,7 +1070,7 @@ class BaixadorApp(tk.Tk):
     def cancel_current(self):
         self.cancelled = True
         if self.process and self.process.poll() is None:
-            self.log("Cancelando...")
+            self.log(t("Cancelando..."))
             self.process.terminate()
             threading.Thread(target=self._force_kill, daemon=True).start()
 
@@ -963,7 +1115,7 @@ class BaixadorApp(tk.Tk):
 
         icon = "✔" if success else "✖"
         color = SPOTIFY if success else YOUTUBE
-        title = "Download concluído!" if success else "Download não concluído"
+        title = t("Download concluído!") if success else t("Download não concluído")
         destino = str(self.current_folder or self.destino.get())
         if len(destino) > 46:
             destino = "…" + destino[-45:]
@@ -998,9 +1150,9 @@ class BaixadorApp(tk.Tk):
                 self.open_destino()
             self.lift()
 
-        self._button(popup, "Abrir pasta", open_and_close,
+        self._button(popup, t("Abrir pasta"), open_and_close,
                      ACCENT, ACCENT_HOVER).place(x=72, y=104)
-        self._button(popup, "Fechar", close,
+        self._button(popup, t("Fechar"), close,
                      SECONDARY, SECONDARY_HOVER).place(x=196, y=104)
         popup.after(9000, close)
         popup.lift()
@@ -1082,16 +1234,16 @@ class BaixadorApp(tk.Tk):
     def download_spotify(self):
         link = self.spot_link.get().strip().strip('"').replace(" ", "")
         if not link:
-            messagebox.showinfo("Eu Quero Eu Posso", "Cole o link do Spotify primeiro.")
+            messagebox.showinfo("Eu Quero Eu Posso", t("Cole o link do Spotify primeiro."))
             return
         if "open.spotify.com" not in link:
             if not messagebox.askyesno(
                     "Eu Quero Eu Posso",
-                    "O link não parece ser do Spotify. Tentar mesmo assim?"):
+                    t("O link não parece ser do Spotify. Tentar mesmo assim?")):
                 return
         kind = self.spot_kind.get()
         bitrate = self.bitrate.get()
-        names = {"musica": "música", "playlist": "playlist", "album": "álbum"}
+        names = {"musica": t("música"), "playlist": "playlist", "album": t("álbum")}
         folders = ensure_categories(self.destino_path())
         folder = folders[{"musica": "spotify_musicas",
                           "playlist": "spotify_playlists",
@@ -1125,7 +1277,7 @@ class BaixadorApp(tk.Tk):
             encoding="utf-8", errors="replace", env=subprocess_env(),
             **no_window_kwargs(),
         )
-        self.web_btn.configure(text="Parar interface web")
+        self.web_btn.configure(text=t("Parar interface web"))
         self.log(f"Interface web do spotDL em http://localhost:{port}")
         self.log(f"Salvando em: {folders['spotify']}")
         self.after(3500, lambda: webbrowser.open(f"http://localhost:{port}"))
