@@ -49,7 +49,11 @@ Baixe de **YouTube, TikTok, Instagram e X** (antigo Twitter):
 
 ## 🎥 Veja funcionando
 
-<!-- vídeo de exemplo -->
+<!-- vídeo d
+
+https://github.com/user-attachments/assets/8c976633-f282-46bb-a836-f9e7dcf7be09
+
+e exemplo -->
 
 ---
 
