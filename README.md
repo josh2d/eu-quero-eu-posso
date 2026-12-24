@@ -47,6 +47,12 @@ Baixe de **YouTube, TikTok, Instagram e X** (antigo Twitter):
 
 ---
 
+## 🎥 Veja funcionando
+
+<!-- vídeo de exemplo -->
+
+---
+
 ## 🚀 Como usar
 
 1. Baixe o **`EuQueroEuPosso.exe`** na página de [Releases](../../releases).
