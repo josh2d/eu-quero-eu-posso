@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.2.2
+- A área de **Registro** ficou bem maior: agora ela sobe até logo
+  abaixo do cartão da categoria e ocupa todo o espaço livre da
+  janela, tanto na versão normal quanto na portátil.
+
 ## 1.2.1
 - Correção no modo portátil: FFmpeg e Deno agora ficam na pasta
   específica `EuQueroEuPossoPortatil/ferramentas` e são encontrados

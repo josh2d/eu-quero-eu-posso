@@ -168,7 +168,7 @@ def detect_language() -> str:
             if name:
                 break
     return "pt" if name.startswith("pt") else "en"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -604,7 +604,9 @@ class BaixadorApp(tk.Tk):
         main = tk.Frame(self, bg=BG)
         main.grid(row=0, column=1, sticky="nsew", padx=22, pady=18)
         main.grid_columnconfigure(0, weight=1)
-        main.grid_rowconfigure(1, weight=1)
+        # A area de registro ocupa todo o espaco livre abaixo da pagina,
+        # subindo ate logo depois do cartao da categoria.
+        main.grid_rowconfigure(2, weight=1)
 
         # Barra da pasta de destino
         top = tk.Frame(main, bg=CARD, highlightbackground=CARD_BORDER,
@@ -634,8 +636,9 @@ class BaixadorApp(tk.Tk):
         # Registro / progresso
         bottom = tk.Frame(main, bg=CARD, highlightbackground=CARD_BORDER,
                           highlightthickness=1)
-        bottom.grid(row=2, column=0, sticky="ew", pady=(14, 0))
+        bottom.grid(row=2, column=0, sticky="nsew", pady=(14, 0))
         bottom.grid_columnconfigure(1, weight=1)
+        bottom.grid_rowconfigure(2, weight=1)
         tk.Label(bottom, text=t("Registro"), bg=CARD, fg=TEXT,
                  font=(FONT, 10, "bold")).grid(row=0, column=0, padx=14, pady=(10, 4), sticky="w")
         self.progress_label = tk.Label(bottom, text="", bg=CARD, fg=ACCENT,
@@ -662,14 +665,15 @@ class BaixadorApp(tk.Tk):
         self.progress.grid(row=1, column=0, columnspan=4, sticky="ew", padx=14)
 
         log_frame = tk.Frame(bottom, bg=LOG_BG)
-        log_frame.grid(row=2, column=0, columnspan=4, sticky="ew", padx=14, pady=(8, 14))
+        log_frame.grid(row=2, column=0, columnspan=4, sticky="nsew", padx=14, pady=(8, 14))
         log_frame.grid_columnconfigure(0, weight=1)
+        log_frame.grid_rowconfigure(0, weight=1)
         self.log_text = tk.Text(
             log_frame, height=5, bg=LOG_BG, fg="#c9d1d9", relief="flat",
             font=("Consolas", 9), wrap="word", state="disabled",
             padx=10, pady=8,
         )
-        self.log_text.grid(row=0, column=0, sticky="ew")
+        self.log_text.grid(row=0, column=0, sticky="nsew")
         scroll = ttk.Scrollbar(log_frame, command=self.log_text.yview)
         scroll.grid(row=0, column=1, sticky="ns")
         self.log_text.configure(yscrollcommand=scroll.set)
@@ -902,7 +906,14 @@ class BaixadorApp(tk.Tk):
     # ---------------- navegacao e utilidades ----------------
     def show_page(self, key):
         self.current_page.set(key)
-        self.pages[key].tkraise()
+        # So a pagina aberta conta para a altura: assim o registro sobe
+        # ate logo abaixo do cartao dela, sem sobrar espaco vazio.
+        for name, page in self.pages.items():
+            if name == key:
+                page.grid()
+                page.tkraise()
+            else:
+                page.grid_remove()
         for name, btn in self.nav_buttons.items():
             btn.configure(bg=SECONDARY if name == key else SIDEBAR)
 
