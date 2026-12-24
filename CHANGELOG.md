@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.1.8
+- Correção de erro no Spotify: playlist ou música com símbolo no nome
+  (por exemplo ♫) fazia o registro encher de "Logging error" e o
+  download terminar como erro, mesmo com as músicas baixadas. Agora o
+  aplicativo força UTF-8 nos processos e o registro sai limpo.
+
 ## 1.1.7
 - O botão "Abrir pasta" do pop-up de conclusão agora abre a pasta
   específica do download: por exemplo YouTube/Videos, Instagram/Audios,

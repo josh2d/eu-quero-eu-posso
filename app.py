@@ -59,7 +59,7 @@ APP_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = APP_DIR / "config.json"
 SPOTDL_DIR = Path.home() / ".spotdl"
 BITRATES = ["320k", "256k", "192k", "128k"]
-APP_VERSION = "1.1.7"
+APP_VERSION = "1.1.8"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -328,6 +328,11 @@ def open_folder(path: Path) -> None:
 def subprocess_env() -> dict:
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
+    # UTF-8 sempre: sem isso, nomes com simbolos (ex.: a nota musical
+    # no nome de uma playlist do Spotify) quebram o registro no Windows,
+    # que por padrao usa cp1252 e nao conhece esses caracteres.
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     extra = [str(APP_DIR / "ferramentas"), str(SPOTDL_DIR), str(APP_DIR)]
     env["PATH"] = os.pathsep.join(extra + [env.get("PATH", "")])
     return env
