@@ -1,5 +1,7 @@
 # 💪 Eu Quero Eu Posso
 
+🇧🇷 Português | [🇺🇸 English](README.en.md)
+
 **Um aplicativo simples para Windows que baixa vídeos e músicas de vários lugares, tudo organizado por categorias — num executável só, sem precisar instalar nada.**
 
 > Eu quero, eu posso! 💪
