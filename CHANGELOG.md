@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.2.1
+- Correção no modo portátil: FFmpeg e Deno agora ficam na pasta
+  específica `EuQueroEuPossoPortatil/ferramentas` e são encontrados
+  de verdade (antes o vídeo podia baixar sem juntar áudio e vídeo,
+  com o aviso "ffmpeg is not installed").
+- Ferramentas ganhou **Ver registro maior** (janela grande do log,
+  com copiar tudo) e **Salvar registro (.log)** para guardar os
+  erros num arquivo.
+
 ## 1.2.0
 - 🌎 **Inglês no aplicativo**: seletor **PT/EN** na barra lateral traduz
   botões, telas, pop-up e mensagens. Na primeira abertura, segue o

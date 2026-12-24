@@ -136,6 +136,13 @@ TR = {
     "Onde deseja salvar os downloads?": "Where do you want to save downloads?",
     "Dependências faltando: ": "Missing dependencies: ",
     "Faltam dependências: ": "Missing dependencies: ",
+    "Ver registro maior": "View larger log",
+    "Salvar registro (.log)": "Save log (.log)",
+    "Registro completo": "Full log",
+    "Copiar tudo": "Copy all",
+    "Salvar como .log": "Save as .log",
+    "Registro salvo em:": "Log saved to:",
+    "Não consegui salvar o registro:": "Could not save the log:",
     "música": "song",
     "álbum": "album",
 }
@@ -161,7 +168,7 @@ def detect_language() -> str:
             if name:
                 break
     return "pt" if name.startswith("pt") else "en"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -249,10 +256,24 @@ def ensure_categories(destino: Path) -> dict:
     return folders
 
 
+def tools_dir() -> Path:
+    """Pasta especifica do FFmpeg e do Deno.
+
+    No modo portatil fica ao lado do aplicativo, dentro da pasta
+    portatil (EuQueroEuPossoPortatil/ferramentas), para viajar junto
+    no pendrive. Na versao normal, e a pasta do spotDL (~/.spotdl).
+    """
+    if os.environ.get("EUQUERO_PORTATIL") == "1":
+        return APP_DIR.parent / "ferramentas"
+    return SPOTDL_DIR
+
+
 def find_tool(name: str):
-    """Procura ffmpeg/deno nos lugares que os .bat originais usavam."""
+    """Procura ffmpeg/deno na pasta de ferramentas e nos lugares antigos."""
     exe = name + (".exe" if os.name == "nt" else "")
-    for folder in (SPOTDL_DIR, APP_DIR, APP_DIR / "ferramentas"):
+    folders = (tools_dir(), APP_DIR.parent / ".spotdl", SPOTDL_DIR,
+               APP_DIR, APP_DIR / "ferramentas")
+    for folder in folders:
         candidate = folder / exe
         if candidate.exists():
             return candidate
@@ -442,7 +463,8 @@ def subprocess_env() -> dict:
     # que por padrao usa cp1252 e nao conhece esses caracteres.
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
-    extra = [str(APP_DIR / "ferramentas"), str(SPOTDL_DIR), str(APP_DIR)]
+    extra = [str(tools_dir()), str(APP_DIR.parent / ".spotdl"),
+             str(SPOTDL_DIR), str(APP_DIR / "ferramentas"), str(APP_DIR)]
     env["PATH"] = os.pathsep.join(extra + [env.get("PATH", "")])
     return env
 
@@ -864,6 +886,8 @@ class BaixadorApp(tk.Tk):
             (t("Ver versões"), self.refresh_versions_async),
             (t("Abrir pasta"), self.open_destino),
             (t("Trocar pasta"), self.change_destino),
+            (t("Ver registro maior"), self.open_log_window),
+            (t("Salvar registro (.log)"), self.save_log),
         ]
         for i, (label, command) in enumerate(actions):
             r, c = divmod(i, 3)
@@ -888,6 +912,72 @@ class BaixadorApp(tk.Tk):
         self.log_text.insert("end", f"[{stamp}] {message}\n")
         self.log_text.see("end")
         self.log_text.configure(state="disabled")
+
+    def open_log_window(self):
+        """Abre o registro numa janela grande, para ver os erros melhor."""
+        window = tk.Toplevel(self)
+        window.title(t("Registro completo") + " - Eu Quero Eu Posso")
+        window.geometry("920x620")
+        window.minsize(640, 420)
+        window.configure(bg=BG)
+        window.grid_columnconfigure(0, weight=1)
+        window.grid_rowconfigure(0, weight=1)
+
+        frame = tk.Frame(window, bg=LOG_BG)
+        frame.grid(row=0, column=0, sticky="nsew", padx=16, pady=(16, 10))
+        frame.grid_columnconfigure(0, weight=1)
+        frame.grid_rowconfigure(0, weight=1)
+        text = tk.Text(frame, bg=LOG_BG, fg="#c9d1d9", relief="flat",
+                       font=("Consolas", 10), wrap="word", padx=12, pady=10)
+        text.grid(row=0, column=0, sticky="nsew")
+        scroll = ttk.Scrollbar(frame, command=text.yview)
+        scroll.grid(row=0, column=1, sticky="ns")
+        text.configure(yscrollcommand=scroll.set)
+        text.insert("1.0", self.log_text.get("1.0", "end"))
+        text.configure(state="disabled")
+        text.see("end")
+
+        row = tk.Frame(window, bg=BG)
+        row.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 16))
+
+        def copy_all():
+            self.clipboard_clear()
+            self.clipboard_append(self.log_text.get("1.0", "end"))
+
+        self._button(row, t("Copiar tudo"), copy_all,
+                     SECONDARY, SECONDARY_HOVER).pack(side="left")
+        self._button(row, t("Salvar como .log"), self.save_log,
+                     ACCENT, ACCENT_HOVER).pack(side="left", padx=8)
+        self._button(row, t("Fechar"), window.destroy,
+                     SECONDARY, SECONDARY_HOVER).pack(side="right")
+        window.focus_set()
+
+    def save_log(self):
+        """Salva o registro num arquivo .log escolhido pelo usuario."""
+        initial = self.destino_path()
+        try:
+            initial.mkdir(parents=True, exist_ok=True)
+        except Exception:
+            pass
+        path = filedialog.asksaveasfilename(
+            parent=self,
+            title=t("Salvar registro (.log)"),
+            initialdir=str(initial),
+            initialfile="EuQueroEuPosso-registro.log",
+            defaultextension=".log",
+            filetypes=[("Log", "*.log"), ("Texto", "*.txt"),
+                       ("Todos", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            Path(path).write_text(self.log_text.get("1.0", "end"),
+                                  encoding="utf-8")
+            self.log(f"{t('Registro salvo em:')} {path}")
+        except Exception as exc:
+            messagebox.showerror(
+                "Eu Quero Eu Posso",
+                f"{t('Não consegui salvar o registro:')}\n{exc}")
 
     def paste_into(self, entry):
         try:
@@ -1340,21 +1430,28 @@ class BaixadorApp(tk.Tk):
             log("[AVISO] Não consegui gravar o config do spotDL; "
                 "o aplicativo ainda usa a qualidade escolhida.")
 
-        if not find_tool("ffmpeg"):
-            log("Baixando o FFmpeg (pode levar de 1 a 3 minutos)...")
-            self.run_process([sys.executable, "-m", "spotdl", "--download-ffmpeg"])
-            log("[OK] FFmpeg pronto." if find_tool("ffmpeg")
-                else "[AVISO] FFmpeg não baixou; tente de novo com internet ativa.")
-        else:
-            log("[OK] FFmpeg já instalado.")
-
-        if not find_tool("deno"):
-            log("Baixando o Deno...")
-            self.run_process([sys.executable, "-m", "spotdl", "--download-deno"])
-            log("[OK] Deno pronto." if find_tool("deno")
-                else "[AVISO] Deno não baixou; alguns vídeos podem falhar.")
-        else:
-            log("[OK] Deno já instalado.")
+        for tool, label, flag in (("ffmpeg", "FFmpeg", "--download-ffmpeg"),
+                                  ("deno", "Deno", "--download-deno")):
+            if not find_tool(tool):
+                log(f"Baixando o {label} (pode levar de 1 a 3 minutos)...")
+                self.run_process([sys.executable, "-m", "spotdl", flag])
+            found = find_tool(tool)
+            if found:
+                # Garante a ferramenta na pasta especifica (no portatil,
+                # ela viaja junto no pendrive).
+                target_dir = tools_dir()
+                target = target_dir / found.name
+                if found.resolve() != target.resolve():
+                    try:
+                        target_dir.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(found, target)
+                        found = target
+                    except Exception:
+                        pass
+                log(f"[OK] {label} pronto em: {found}")
+            else:
+                log(f"[AVISO] {label} não baixou; tente de novo com "
+                    "internet ativa.")
 
         ensure_categories(self.destino_path())
         log("Tudo pronto. Escolha Vídeos ou Spotify e cole o link.")
