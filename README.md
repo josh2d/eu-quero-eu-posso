@@ -82,7 +82,22 @@ Vá em **Ferramentas → Atualizar tudo**. Se continuar, use **Ferramentas → R
 - `app.py` — o aplicativo (Python + Tkinter), organizado nas categorias Vídeos, Spotify e Ferramentas
 - `launcher.c` — o lançador do executável único: na primeira abertura, extrai o aplicativo embutido para `AppData\Local` e abre sem janela de CMD
 
-Por baixo dos panos, o aplicativo usa o [yt-dlp](https://github.com/yt-dlp/yt-dlp) para os vídeos e o [spotDL](https://github.com/spotDL/spotify-downloader) para o Spotify.
+---
+
+## 🙏 Créditos e referências
+
+O **Eu Quero Eu Posso** nasceu juntando arquivos `.bat` que já usavam comandos de projetos de código aberto. O aplicativo organiza tudo numa interface simples, mas quem faz o trabalho pesado de baixar são esses projetos — todos os créditos a quem os criou e mantém:
+
+| Projeto | O que ele faz aqui | GitHub / site oficial |
+|---|---|---|
+| **yt-dlp** | Baixa os vídeos e áudios do YouTube, TikTok, Instagram e X | [github.com/yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) |
+| **spotDL** | Baixa músicas, playlists e álbuns do Spotify | [github.com/spotDL/spotify-downloader](https://github.com/spotDL/spotify-downloader) |
+| **FFmpeg** | Converte e junta vídeo e áudio, e gera os MP3 | [ffmpeg.org](https://ffmpeg.org) · [github.com/FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) |
+| **Deno** | Ambiente JavaScript que o yt-dlp usa para falar com o YouTube | [github.com/denoland/deno](https://github.com/denoland/deno) |
+| **Python + Tkinter** | A linguagem e a biblioteca da interface do aplicativo | [python.org](https://www.python.org) |
+| **miniz** | Biblioteca que extrai o aplicativo embutido no executável | [github.com/richgel999/miniz](https://github.com/richgel999/miniz) |
+
+Muito obrigado a todas as pessoas que criam e mantêm esses projetos! 💪
 
 ---
 
