@@ -18,7 +18,7 @@
 
 #include "miniz.h"
 
-#define APP_VERSION L"1.2.2"
+#define APP_VERSION L"1.2.3"
 #define FOOTER_MAGIC "BAIXADOR_PAYLOAD_V1"
 #define FOOTER_SIZE 40 /* magic 20 + offset 8 + size 8 + pad 4 */
 

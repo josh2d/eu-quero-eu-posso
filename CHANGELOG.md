@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.2.3
+- Novo painel fixo **Baixados** no canto superior direito, ao lado
+  do título da categoria: quando um download termina, ele mostra
+  o que foi baixado e a pasta específica dele (por exemplo
+  `Spotify/Albuns` ou `YouTube/Videos`), com botão para abrir
+  essa pasta. O pop-up de conclusão continua aparecendo.
+
 ## 1.2.2
 - A área de **Registro** ficou bem maior: agora ela sobe até logo
   abaixo do cartão da categoria e ocupa todo o espaço livre da

@@ -117,6 +117,12 @@ TR = {
     "Terminou com erro": "Finished with an error",
     "Fechar": "Close",
     "Download concluído!": "Download complete!",
+    "Baixados": "Downloaded",
+    "Nada baixado ainda.": "Nothing downloaded yet.",
+    "Quando terminar, a pasta aparece aqui.":
+        "When it finishes, the folder will show here.",
+    "Salvo em:": "Saved to:",
+    "Não consegui abrir a pasta:": "Could not open the folder:",
     "Download não concluído": "Download not completed",
     "Já tem uma tarefa rodando. Aguarde ou cancele.":
         "A task is already running. Please wait or cancel it.",
@@ -168,7 +174,7 @@ def detect_language() -> str:
             if name:
                 break
     return "pt" if name.startswith("pt") else "en"
-APP_VERSION = "1.2.2"
+APP_VERSION = "1.2.3"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -512,6 +518,8 @@ class BaixadorApp(tk.Tk):
         self.cancelled = False
         self.current_notify = False
         self.current_folder = None
+        self.last_download_folder = None
+        self.downloaded_panel = None
         self.popup = None
         self.action_buttons = []
         self.nav_buttons = {}
@@ -632,6 +640,7 @@ class BaixadorApp(tk.Tk):
         self.pages["ferramentas"] = self._build_tools_page(content)
         for page in self.pages.values():
             page.grid(row=0, column=0, sticky="nsew")
+        self._build_downloaded_panel(content)
 
         # Registro / progresso
         bottom = tk.Frame(main, bg=CARD, highlightbackground=CARD_BORDER,
@@ -677,6 +686,90 @@ class BaixadorApp(tk.Tk):
         scroll = ttk.Scrollbar(log_frame, command=self.log_text.yview)
         scroll.grid(row=0, column=1, sticky="ns")
         self.log_text.configure(yscrollcommand=scroll.set)
+
+    def _build_downloaded_panel(self, parent):
+        """Painel fixo "Baixados" no canto superior direito da pagina.
+
+        Fica sempre visivel ao lado do titulo da categoria. Quando um
+        download termina, mostra o que foi baixado e a pasta especifica
+        dele (por exemplo Spotify/Albuns ou YouTube/Videos), com botao
+        para abrir essa pasta. O pop-up de conclusao continua existindo.
+        """
+        panel = tk.Frame(parent, bg=CARD, highlightbackground=CARD_BORDER,
+                         highlightthickness=1)
+        panel.place(relx=1.0, y=0, anchor="ne", width=300, height=78)
+        panel.grid_propagate(False)
+        panel.grid_columnconfigure(0, weight=1)
+        self.downloaded_panel = panel
+        self.downloaded_panel_width = 300
+
+        tk.Label(panel, text="⬇  " + t("Baixados"), bg=CARD, fg=TEXT,
+                 font=(FONT, 11, "bold")).grid(
+                     row=0, column=0, sticky="w", padx=(12, 6), pady=(6, 0))
+        self.downloaded_open_btn = self._button(
+            panel, t("Abrir pasta"), self.open_downloaded_folder,
+            SECONDARY, SECONDARY_HOVER, font_size=9, pady=4)
+        self.downloaded_open_btn.grid(
+            row=0, column=1, sticky="e", padx=(6, 10), pady=(5, 0))
+        self.downloaded_open_btn.configure(state="disabled")
+
+        self.downloaded_item = tk.Label(
+            panel, text=t("Nada baixado ainda."), bg=CARD, fg=MUTED,
+            font=(FONT, 9, "bold"), anchor="w")
+        self.downloaded_item.grid(
+            row=1, column=0, columnspan=2, sticky="ew", padx=12, pady=(2, 0))
+        self.downloaded_folder_label = tk.Label(
+            panel, text=t("Quando terminar, a pasta aparece aqui."),
+            bg=CARD, fg=MUTED, font=(FONT, 8), anchor="w",
+            justify="left", wraplength=306)
+        self.downloaded_folder_label.grid(
+            row=2, column=0, columnspan=2, sticky="ew", padx=12, pady=(0, 6))
+        parent.bind("<Configure>", self._resize_downloaded_panel, add="+")
+        panel.lift()
+
+    def _resize_downloaded_panel(self, event):
+        """Encolhe o painel em janela estreita para nao cobrir o titulo."""
+        if self.downloaded_panel is None:
+            return
+        width = max(240, min(330, event.width - 470))
+        self.downloaded_panel_width = width
+        self.downloaded_panel.place_configure(width=width)
+        self.downloaded_folder_label.configure(wraplength=width - 24)
+        if self.last_download_folder is not None:
+            self.downloaded_folder_label.configure(
+                text=self._downloaded_path_text(self.last_download_folder))
+
+    def update_downloaded_panel(self, label, folder):
+        """Mostra no painel fixo o ultimo download e sua pasta especifica."""
+        folder = Path(folder) if folder else self.destino_path()
+        self.last_download_folder = folder
+        path_text = self._downloaded_path_text(folder)
+        self.downloaded_panel.configure(highlightbackground=SPOTIFY)
+        self.downloaded_item.configure(text=f"✔ {label}", fg=SPOTIFY)
+        self.downloaded_folder_label.configure(text=path_text, fg=TEXT)
+        self.downloaded_open_btn.configure(state="normal")
+        self.downloaded_panel.lift()
+
+    def _downloaded_path_text(self, folder):
+        """Caminho da pasta cortado para caber numa linha do painel."""
+        path_text = str(folder)
+        max_chars = max(34, int((self.downloaded_panel_width - 24) / 5.5))
+        if len(path_text) > max_chars:
+            path_text = "…" + path_text[-(max_chars - 1):]
+        return path_text
+
+    def open_downloaded_folder(self):
+        folder = self.last_download_folder
+        try:
+            if folder is not None:
+                folder.mkdir(parents=True, exist_ok=True)
+                open_folder(folder)
+            else:
+                self.open_destino()
+        except Exception as exc:
+            messagebox.showerror(
+                "Eu Quero Eu Posso",
+                f"{t('Não consegui abrir a pasta:')}\n{exc}")
 
     def _card(self, parent):
         card = tk.Frame(parent, bg=CARD, highlightbackground=CARD_BORDER,
@@ -916,6 +1009,8 @@ class BaixadorApp(tk.Tk):
                 page.grid_remove()
         for name, btn in self.nav_buttons.items():
             btn.configure(bg=SECONDARY if name == key else SIDEBAR)
+        if self.downloaded_panel is not None:
+            self.downloaded_panel.lift()
 
     def log(self, message):
         stamp = time.strftime("%H:%M:%S")
@@ -1078,8 +1173,10 @@ class BaixadorApp(tk.Tk):
                         self.progress.configure(mode="determinate", value=100)
                         self.progress_label.configure(text="100%")
                         self.status.set(t("Concluído"))
-                        self.log(f"{label}: concluído. Arquivos em {self.destino.get()}")
+                        folder = self.current_folder or self.destino_path()
+                        self.log(f"{label}: concluído. Arquivos em {folder}")
                         if notify:
+                            self.update_downloaded_panel(label, folder)
                             self.show_completion_popup(True, label)
                     else:
                         self.status.set(t("Terminou com erro"))
@@ -1220,7 +1317,7 @@ class BaixadorApp(tk.Tk):
         destino = str(self.current_folder or self.destino.get())
         if len(destino) > 46:
             destino = "…" + destino[-45:]
-        detail = (f"{label}\nSalvo em: {destino}" if success
+        detail = (f"{label}\n{t('Salvo em:')} {destino}" if success
                   else f"{label}\nConfira o registro no aplicativo.")
 
         tk.Label(popup, text=icon, bg=CARD, fg=color,
