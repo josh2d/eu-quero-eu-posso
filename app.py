@@ -59,7 +59,7 @@ APP_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = APP_DIR / "config.json"
 SPOTDL_DIR = Path.home() / ".spotdl"
 BITRATES = ["320k", "256k", "192k", "128k"]
-APP_VERSION = "1.1.5"
+APP_VERSION = "1.1.6"
 
 # Plataformas da categoria Vídeos (todas baixadas com o yt-dlp)
 PLATFORMS = {
@@ -173,8 +173,12 @@ def missing_dependencies() -> list:
 
 def video_command(url: str, kind: str, ffmpeg=None, cookies_browser=None) -> list:
     cmd = [
-        sys.executable, "-m", "yt_dlp",
+        sys.executable, "-u", "-m", "yt_dlp",
         "--newline", "--yes-playlist", "--ignore-errors",
+        "--progress-template",
+        "download:[download] %(progress._percent_str)s of "
+        "%(progress._total_bytes_str)s at %(progress._speed_str)s "
+        "ETA %(progress._eta_str)s",
         "--continue", "--no-check-certificates", "--sleep-requests", "1",
     ]
     if cookies_browser:
@@ -212,7 +216,7 @@ def parse_progress_line(line: str, state: dict):
                                f"item {state['item']} de {state['total_items']}")
 
     download = re.search(
-        r"\[download\]\s+(\d+(?:\.\d+)?)% of \S+"
+        r"\[download\]\s+(\d+(?:\.\d+)?)%\s+of\s+\S+"
         r"(?:\s+at\s+(\S+))?(?:\s+ETA\s+(\S+))?", line)
     if download:
         percent = float(download.group(1))
@@ -289,7 +293,7 @@ def spotify_command(link: str, kind: str, bitrate: str, ffmpeg=None) -> list:
         "album": "./{list-name}/{artists} - {title}.{output-ext}",
     }
     cmd = [
-        sys.executable, "-m", "spotdl", "download", link,
+        sys.executable, "-u", "-m", "spotdl", "download", link,
         "--bitrate", bitrate,
         "--output", templates.get(kind, templates["musica"]),
     ]
@@ -833,7 +837,7 @@ class BaixadorApp(tk.Tk):
             pass
         self.after(100, self._poll_events)
 
-    def _set_running(self, running, label=""):
+    def _set_running(self, running, label="", determinate=False):
         self.running = running
         if running:
             self.cancelled = False
@@ -842,9 +846,14 @@ class BaixadorApp(tk.Tk):
         self.cancel_btn.configure(state="normal" if running else "disabled")
         if running:
             self.status.set(label or "Trabalhando...")
-            self.progress.configure(mode="indeterminate", value=0)
-            self.progress_label.configure(text="")
-            self.progress.start(12)
+            if determinate:
+                self.progress.stop()
+                self.progress.configure(mode="determinate", value=0)
+                self.progress_label.configure(text="0%")
+            else:
+                self.progress.configure(mode="indeterminate", value=0)
+                self.progress_label.configure(text="")
+                self.progress.start(12)
         else:
             self.progress.stop()
 
@@ -854,7 +863,7 @@ class BaixadorApp(tk.Tk):
                                 "Já tem uma tarefa rodando. Aguarde ou cancele.")
             return
         self.current_notify = notify
-        self._set_running(True, label)
+        self._set_running(True, label, determinate=notify)
 
         def target():
             try:
@@ -885,7 +894,7 @@ class BaixadorApp(tk.Tk):
         assert self.process.stdout is not None
         progress_state = {}
         self.last_output = []
-        for line in self.process.stdout:
+        for line in iter(self.process.stdout.readline, ""):
             line = line.rstrip()
             if line:
                 self.last_output.append(line)

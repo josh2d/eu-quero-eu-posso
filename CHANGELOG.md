@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.1.6
+- Correção da barrinha de progresso: agora ela mostra a porcentagem
+  subindo de 0% até 100% durante o download, com velocidade e tempo
+  restante (antes só aparecia no final).
+
 ## 1.1.5
 - Marca d'água discretinha no canto inferior direito do aplicativo:
   "Eu Quero Eu Posso • josh2d".

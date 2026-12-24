@@ -4,6 +4,10 @@
 
 > Eu quero, eu posso! 💪
 
+## 💚 Programa 100% gratuito e sem fins lucrativos
+
+> **Este programa não tem nenhum tipo de lucro — e não pode ter.** Ele é gratuito, não tem anúncios, não vende nada e não cobra de ninguém. **É proibido vender este programa ou cobrar qualquer valor por ele.** Se alguém tentar te cobrar pelo Eu Quero Eu Posso, não pague: ele é de graça, aqui neste repositório.
+
 > ⚖️ **Uso responsável:** baixe apenas conteúdo que você tem o direito de baixar — vídeos e músicas seus, de domínio público, com licença livre ou com permissão do criador. Respeite os termos de uso de cada plataforma e os direitos autorais dos artistas. Este aplicativo é gratuito, sem anúncios, e não é afiliado a nenhuma das plataformas citadas.
 
 ---
