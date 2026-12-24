@@ -4,6 +4,8 @@
 
 > Eu quero, eu posso! 💪
 
+> ⚖️ **Uso responsável:** baixe apenas conteúdo que você tem o direito de baixar — vídeos e músicas seus, de domínio público, com licença livre ou com permissão do criador. Respeite os termos de uso de cada plataforma e os direitos autorais dos artistas. Este aplicativo é gratuito, sem anúncios, e não é afiliado a nenhuma das plataformas citadas.
+
 ---
 
 ## ⚠️ AVISO IMPORTANTE: NÃO USE VPN
@@ -99,8 +101,10 @@ O **Eu Quero Eu Posso** nasceu juntando arquivos `.bat` que já usavam comandos 
 
 Muito obrigado a todas as pessoas que criam e mantêm esses projetos! 💪
 
+As licenças de cada projeto estão reunidas em [LICENCAS.md](LICENCAS.md).
+
 ---
 
 ## ⚖️ Aviso
 
-Use o aplicativo apenas para baixar conteúdo que você tem o direito de baixar, respeitando os termos de uso de cada plataforma e os direitos autorais dos criadores.
+Use o aplicativo apenas para baixar conteúdo que você tem o direito de baixar: conteúdo seu, de domínio público, com licença livre (como Creative Commons) ou com permissão do criador. Respeite os termos de uso de cada plataforma e os direitos autorais dos artistas e criadores. Quem usa o aplicativo é responsável pelo conteúdo que baixa com ele.
